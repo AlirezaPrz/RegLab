@@ -23,15 +23,25 @@
 .field-hint { margin: var(--space-2) 0 0; font-size: var(--step-sm); }
 .field-hint.is-bad { color: var(--bad); }
 
-/* number steppers for p, |x| and |y| */
-.stepper { display: inline-flex; align-items: center; gap: var(--space-2); }
-.stepper-label { font-size: var(--step-1); margin-right: var(--space-1); white-space: nowrap; }
-.stepper-btn { width: 40px; height: 40px; padding: 0; font-size: var(--step-1); line-height: 1; }
-.stepper-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* number steppers for p, |x| and |y|: one field, − value + */
+.stepper { display: inline-flex; align-items: center; gap: var(--space-3); }
+.stepper-label { font-size: var(--step-1); white-space: nowrap; }
+.stepper-box { display: inline-flex; align-items: stretch; height: 40px; border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--field); transition: border-color 120ms; }
+.stepper-box:hover { border-color: var(--muted); }
+.stepper-box:focus-within { border-color: var(--accent); }
+.stepper-btn { width: 40px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: var(--step-1); line-height: 1; transition: background-color 120ms; }
+.stepper-btn:first-child { border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px); }
+.stepper-btn:last-child { border-radius: 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0; }
+.stepper-btn:hover:not(:disabled) { background: var(--tok); }
+.stepper-btn:active:not(:disabled) { background: var(--accent-soft); }
+.stepper-btn:disabled { color: var(--rule-strong); cursor: not-allowed; }
+.stepper-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* the numbers are set as math, like the label beside them */
-.stepper .stepper-input, .stepper-value { font: var(--step-1)/1.2 var(--font-math); font-variant-numeric: tabular-nums; text-align: center; }
-.stepper .stepper-input { width: 3.5rem; height: 40px; padding: 0 4px; }
-.stepper-value { min-width: 2ch; }
+.stepper .stepper-input, .stepper-value { width: 2.75rem; font: var(--step-1)/1 var(--font-math); font-variant-numeric: tabular-nums; text-align: center; color: var(--ink); }
+.stepper .stepper-input { height: auto; padding: 0 4px; border: 0; border-radius: 0; background: transparent; }
+.stepper .stepper-input:hover { background: var(--tok); }
+.stepper .stepper-input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.stepper-value { display: grid; place-items: center; }
 .lengths { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-top: var(--space-3); }
 
 /* w as letter cells with underbraces; the first p cells sit on a tinted field */
@@ -52,7 +62,9 @@
 }
 .strip-cell.is-y { background: var(--accent-soft); border-color: var(--accent); }
 .strip-gap { position: relative; z-index: 1; width: var(--gap); height: 3rem; padding: 0; border: 0; background: none; }
-button.strip-gap { cursor: pointer; }
+/* a gap is narrow: its target reaches into the edges of the letters beside it */
+button.strip-gap { z-index: 2; cursor: pointer; }
+button.strip-gap::before { content: ""; position: absolute; inset: 0 -10px; }
 .strip-gap::after { content: ""; position: absolute; left: 50%; top: 18%; bottom: 18%; width: 3px; margin-left: -1.5px; border-radius: 2px; background: transparent; transition: background-color 120ms, top 160ms var(--ease-out), bottom 160ms var(--ease-out); }
 button.strip-gap:hover::after { background: var(--rule-strong); }
 .strip-gap.is-cut::after { top: -6px; bottom: -6px; background: var(--accent); }
@@ -76,8 +88,9 @@ button.strip-gap:hover::after { background: var(--rule-strong); }
 .checks .is-bad { color: var(--bad); }
 
 /* xyᵏz for a few k, each copy of y tinted */
-.pump-rows { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
-.pump-rows li { display: grid; grid-template-columns: 4.5rem auto auto; justify-content: start; align-items: center; gap: var(--space-3); }
+/* one grid for all rows, so k, the string and ∈ L each line up in a column */
+.pump-rows { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; grid-template-columns: repeat(3, max-content); justify-content: start; gap: var(--space-2) var(--space-5); }
+.pump-rows li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; justify-items: start; }
 .pump-k { font-size: var(--step-1); color: var(--ink-2); }
 .pump-in { font-size: var(--step-1); }
 .pump-rows .is-out .pump-in { color: var(--bad); font-weight: 600; }
@@ -85,10 +98,14 @@ button.strip-gap:hover::after { background: var(--rule-strong); }
 .pumped-y + .pumped-y { margin-left: 2px; }
 
 .game > .verdict { margin-top: var(--space-6); max-width: 60rem; }
+/* this w is beaten, but p is too small for another */
+.verdict-partial .verdict-head { color: var(--warn); }
 .game .verdict-title { margin: 0; }
 .every-split { margin-top: var(--space-3); }
 .every-split summary { cursor: pointer; color: var(--accent); font-weight: 600; width: max-content; }
-.fails { margin: var(--space-3) 0 0; max-width: 46rem; }
+.fails { margin: var(--space-3) 0 0; width: auto; min-width: 0; }
+.fails th, .fails td { padding-right: var(--space-6); }
+.fails td:last-child { white-space: nowrap; }
 
 /* the hints' trace through the DFA, and the written proof */
 .trace { margin: var(--space-3) 0 var(--space-4); }
@@ -103,6 +120,10 @@ button.strip-gap:hover::after { background: var(--rule-strong); }
 }
 @media (max-width: 640px) {
   .strip { --cell: 2.25rem; --gap: 0.75rem; }
-  .statement { font-size: var(--step-0); }
-  .pump-rows li { grid-template-columns: 3.75rem auto auto; gap: var(--space-2); }
+  /* the statement stacks, one quantifier a line, with whose move it is on the right */
+  .statement { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 0; font-size: var(--step-0); }
+  .statement-part { grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; padding: 5px 10px; }
+  .statement-who { padding-left: var(--space-3); text-align: right; }
+  .pump-rows { column-gap: var(--space-3); }
+  .fails th, .fails td { padding: 6px 12px 6px 0; }
 }

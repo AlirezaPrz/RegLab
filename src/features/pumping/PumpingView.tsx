@@ -18,6 +18,7 @@ const L = <i className="math">L</i>;
 const P = <i className="math">p</i>;
 const K = <i className="math">k</i>;
 const op = (s: string) => <span className="m-op">{s}</span>;
+const symbols = (n: number) => `${n} symbol${n === 1 ? "" : "s"}`;
 
 /** xyᵏz with every copy of y tinted, as a string token. */
 function Pumped({ w, split, k }: { w: string; split: Split; k: number }) {
@@ -108,10 +109,12 @@ function Game({ state, derived, dispatch }: { state: PumpState; derived: PumpDer
         <Move n={1} current={current} title={<>You choose {P}</>}>
           <div className="stepper" role="group" aria-labelledby={ids.p}>
             <span id={ids.p} className="math stepper-label"><i>p</i> <span className="m-op">=</span></span>
-            <button type="button" className="btn-quiet stepper-btn" aria-label="Decrease p" disabled={!p || p <= 1} onClick={() => setP((p ?? 2) - 1)}>−</button>
-            <input className="stepper-input" type="text" inputMode="numeric" aria-label="p" value={p ?? ""} placeholder="?"
-              onChange={(e) => { const v = parseInt(e.target.value, 10); setP(Number.isNaN(v) ? null : v); }} />
-            <button type="button" className="btn-quiet stepper-btn" aria-label="Increase p" onClick={() => setP((p ?? 0) + 1)}>+</button>
+            <span className="stepper-box">
+              <button type="button" className="stepper-btn" aria-label="Decrease p" disabled={!p || p <= 1} onClick={() => setP((p ?? 2) - 1)}>−</button>
+              <input className="stepper-input" type="text" inputMode="numeric" aria-label="p" value={p ?? ""} placeholder="?"
+                onChange={(e) => { const v = parseInt(e.target.value, 10); setP(Number.isNaN(v) ? null : v); }} />
+              <button type="button" className="stepper-btn" aria-label="Increase p" onClick={() => setP((p ?? 0) + 1)}>+</button>
+            </span>
           </div>
           <p className="help">Every <i className="math">w</i> ∈ {L} at least this long has to be cut so that it pumps.</p>
         </Move>
@@ -137,15 +140,15 @@ function Game({ state, derived, dispatch }: { state: PumpState; derived: PumpDer
                 </p>
               ) : (
                 <div className="field own-w">
-                  <label htmlFor={ids.w}>Your <i className="math">w</i>, any string of {L} with at least {p} symbols</label>
-                  <input id={ids.w} className="mono" type="text" value={state.ownW} autoComplete="off" spellCheck={false} autoCapitalize="off"
+                  <label htmlFor={ids.w}>Your <i className="math">w</i>, any string of {L} with at least {symbols(p)}</label>
+                  <input id={ids.w} type="text" value={state.ownW} autoComplete="off" spellCheck={false} autoCapitalize="off"
                     aria-invalid={!!derived.own && derived.own.w !== "" && w === null}
                     onChange={(e) => dispatch({ type: "ownW", value: e.target.value })} />
                   {derived.own && derived.own.w !== "" && w === null && (
                     <p className="field-hint is-bad">
                       {derived.own.foreign ? <>“{derived.own.foreign}” is not in the alphabet.</>
-                        : !derived.own.inL ? <>{derived.own.w} is not in {L}.</>
-                        : <>It has {derived.own.w.length} symbols; {W} needs at least {p}.</>}
+                        : !derived.own.inL ? <><StringToken value={derived.own.w} /> is not in {L}.</>
+                        : <>It has {symbols(derived.own.w.length)}; {W} needs at least {p}.</>}
                     </p>
                   )}
                 </div>
@@ -168,12 +171,12 @@ function Game({ state, derived, dispatch }: { state: PumpState; derived: PumpDer
           <Move n={3} current={current} title={<>You split <i className="math">w</i> <span className="m-op">=</span> <i className="math">xyz</i></>}>
             {w === null || !p ? <p className="out-empty">Waiting for {W}.</p> : (
               <>
-                <p className="help">Click two gaps between letters to cut {W}. The tinted letters are the first {P}: <i className="math">x</i> and <i className="math">y</i> must fit inside them.</p>
+                <p className="help">Pick two gaps between letters to cut {W}. The tinted letters are the first {P}: <i className="math">x</i> and <i className="math">y</i> must fit inside them.</p>
                 <WordStrip w={w} p={p} cuts={state.cuts} label={`w = ${show(w)}. Choose where to cut it.`} onCut={(at) => dispatch({ type: "cut", at })} />
                 <div className="lengths">
-                  <LengthStepper id={ids.x} label={<>|<i>x</i>|</>} value={xLen} min={0} max={w.length - 1}
+                  <LengthStepper id={ids.x} name="x" value={xLen} min={0} max={w.length - 1}
                     onChange={(x) => dispatch({ type: "lengths", x, y: Math.max(1, Math.min(yLen || 1, w.length - x)) })} />
-                  <LengthStepper id={ids.y} label={<>|<i>y</i>|</>} value={yLen} min={1} max={w.length - xLen}
+                  <LengthStepper id={ids.y} name="y" value={yLen} min={1} max={w.length - xLen}
                     onChange={(y) => dispatch({ type: "lengths", x: xLen, y })} />
                 </div>
                 {split && splitOk && (
@@ -181,12 +184,12 @@ function Game({ state, derived, dispatch }: { state: PumpState; derived: PumpDer
                     <li className={splitOk.short ? "is-ok" : "is-bad"}>
                       <Icon name={splitOk.short ? "check" : "cross"} size={16} />
                       <span className="math">|<i>xy</i>| = {split.end} {op(splitOk.short ? "≤" : ">")} {p}</span>
-                      {!splitOk.short && <span> x and y must fit in the first {p} symbols.</span>}
+                      {!splitOk.short && <span> <i className="math">x</i> and <i className="math">y</i> must fit in the first {symbols(p)}.</span>}
                     </li>
                     <li className={splitOk.nonEmpty ? "is-ok" : "is-bad"}>
                       <Icon name={splitOk.nonEmpty ? "check" : "cross"} size={16} />
                       <span className="math">|<i>y</i>| = {split.end - split.start} {op(splitOk.nonEmpty ? ">" : "=")} 0</span>
-                      {!splitOk.nonEmpty && <span> y can't be empty.</span>}
+                      {!splitOk.nonEmpty && <span> <i className="math">y</i> can't be empty.</span>}
                     </li>
                   </ul>
                 )}
@@ -205,10 +208,10 @@ function Game({ state, derived, dispatch }: { state: PumpState; derived: PumpDer
       </ol>
 
       {legal && (
-        <div className={"verdict " + (won ? "verdict-good" : "verdict-bad")} aria-live="polite">
+        <div className={"verdict " + (!won ? "verdict-bad" : beaten ? "verdict-partial" : "verdict-good")} aria-live="polite">
           <div className="verdict-head">
             <span className="verdict-mark"><Icon name={won ? "check" : "cross"} size={20} /></span>
-            <p className="verdict-title">{won ? (beaten ? "You beat this w." : "L is pumpable.") : "This split breaks."}</p>
+            <p className="verdict-title">{!won ? "This split breaks." : beaten ? <>You beat this {W}.</> : <>{L} is pumpable.</>}</p>
           </div>
           {won && !beaten && (
             <p className="verdict-lede">
@@ -248,7 +251,7 @@ function EverySplitFails({ beaten }: { beaten: NonNullable<PumpDerived["beaten"]
   return (
     <table className="ttable side-table fails">
       <caption className="sr-only">Every split of {beaten.w} and the k that breaks it</caption>
-      <thead><tr><th scope="col">x</th><th scope="col">y</th><th scope="col">z</th><th scope="col">breaks at</th></tr></thead>
+      <thead><tr><th scope="col"><i className="math">x</i></th><th scope="col"><i className="math">y</i></th><th scope="col"><i className="math">z</i></th><th scope="col">Breaks at</th></tr></thead>
       <tbody>
         {beaten.fails.map(({ split, k }) => (
           <tr key={`${split.start}-${split.end}`}>
@@ -263,13 +266,15 @@ function EverySplitFails({ beaten }: { beaten: NonNullable<PumpDerived["beaten"]
   );
 }
 
-function LengthStepper({ id, label, value, min, max, onChange }: { id: string; label: ReactNode; value: number; min: number; max: number; onChange: (v: number) => void }) {
+function LengthStepper({ id, name, value, min, max, onChange }: { id: string; name: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
   return (
     <div className="stepper" role="group" aria-labelledby={id}>
-      <span id={id} className="math stepper-label">{label} <span className="m-op">=</span></span>
-      <button type="button" className="btn-quiet stepper-btn" aria-label="Decrease" disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
-      <span className="stepper-value" aria-live="polite">{value}</span>
-      <button type="button" className="btn-quiet stepper-btn" aria-label="Increase" disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
+      <span id={id} className="math stepper-label">|<i>{name}</i>| <span className="m-op">=</span></span>
+      <span className="stepper-box">
+        <button type="button" className="stepper-btn" aria-label={`Shorten ${name}`} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
+        <span className="stepper-value" aria-live="polite">{value}</span>
+        <button type="button" className="stepper-btn" aria-label={`Lengthen ${name}`} disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
+      </span>
     </div>
   );
 }
@@ -302,7 +307,7 @@ function Hints({ state, derived, dispatch }: { state: PumpState; derived: PumpDe
           {!w || !p ? <p className="out-caption">Choose {P} first: this hint traces the adversary's {W}.</p> : (
             <>
               <p className="out-caption">
-                Here is a DFA for {L}. Reading the first {p} symbols of {W} <StringToken value={w} />, it goes through these states:
+                Here is a DFA for {L}. Reading the first {symbols(p)} of {W} <StringToken value={w} />, it goes through these states:
               </p>
               <ol className="path trace" aria-label="States the DFA visits">
                 {traceFirst(lang.hintDfa, w, p).map((s, i) => (
@@ -330,7 +335,7 @@ function Hints({ state, derived, dispatch }: { state: PumpState; derived: PumpDe
                 </>
               ) : (
                 <p className="out-caption">
-                  No state repeats within the first {p} symbols. This DFA has {n} states, so a repeat is only guaranteed once {P} is
+                  No state repeats within the first {symbols(p)}. This DFA has {n} states, so a repeat is only guaranteed once {P} is
                   at least {n}.
                 </p>
               )}

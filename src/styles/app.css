@@ -138,6 +138,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .band-inner { max-width: 1240px; margin: 0 auto; padding: var(--space-5) 24px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-7); align-items: start; }
 .band input[type="text"], .band textarea, .band select, .band .seg { background: var(--field); }
 .band-definition { padding-top: 30px; }
+.band-definition .help { max-width: 62ch; }
 .definition { margin: 0; font-size: var(--step-3); line-height: 1.35; overflow-wrap: anywhere; color: var(--ink); }
 .definition sub { font-size: 0.62em; vertical-align: -0.32em; line-height: 0; }
 .definition sup, .pinned sup, .verdict-math sup { font-size: 0.62em; vertical-align: 0.55em; line-height: 0; }
