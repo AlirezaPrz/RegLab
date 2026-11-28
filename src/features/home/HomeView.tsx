@@ -4,6 +4,7 @@ import { convertAutomaton, hints, readLanguage } from "../../engine/index.ts";
 import { Diagram } from "../../diagram/LazyDiagram.tsx";
 import { Definition, TypesetRegex } from "../../ui/Typeset.tsx";
 import { WordStrip } from "../pumping/WordStrip.tsx";
+import { scrollBehavior } from "../../ui/motion.ts";
 import { HowItWorks } from "./HowItWorks.tsx";
 import "./home.css";
 
@@ -42,10 +43,17 @@ export function HomeView() {
           Write an answer and RegLab tells you whether it is right. When it is not, you get the exact string where it breaks
           and why. No account and no setup.
         </p>
+        <div className="home-actions">
+          <a className="btn-primary btn-lg" href="#/regular">Start with Regular Languages</a>
+          <a className="home-more" href="#how-each" onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("how-each")?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+          }}>See how each tool works <span aria-hidden="true">›</span></a>
+        </div>
       </section>
 
       <section className="home-tools" aria-labelledby="tools-h">
-        <h2 id="tools-h" className="home-h2">Tools</h2>
+        <h2 id="tools-h" className="sr-only">Tools</h2>
         <ul className="tools">
           <ToolTile name="Regular Languages" href="#/regular"
             what="Describe a language and answer with a regular expression, DFA or NFA. See the shortest string your answer gets wrong, which strings it confuses, and hints that stop short of the answer."

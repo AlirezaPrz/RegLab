@@ -1,6 +1,8 @@
 /** Browser entry point: loads fonts and styles and mounts the app. */
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "@fontsource/stix-two-text/latin-400.css";
 import "@fontsource/stix-two-text/latin-400-italic.css";
 import "@fontsource/stix-two-text/latin-600.css";
