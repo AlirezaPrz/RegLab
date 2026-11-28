@@ -70,9 +70,11 @@ export function HomeView() {
           <div className="theorem math">
             <p><strong>Theorem.</strong> Let <i>L</i> be a language. Then the following are equivalent:</p>
             <ol>
-              <li><i>L</i> <span className="m-op">=</span> <i>L</i>(<i>R</i>) for some regex <i>R</i></li>
-              <li><i>L</i> <span className="m-op">=</span> <i>L</i>(<i>M</i>) for some DFA <i>M</i></li>
-              <li><i>L</i> <span className="m-op">=</span> <i>L</i>(<i>M</i>) for some NFA <i>M</i></li>
+              <li><i>L</i> <span className="m-op">=</span> <i>L</i>(<i>R</i>) for some regex&nbsp;<i>R</i></li>
+              <li><i>L</i> <span className="m-op">=</span> <i>L</i>(<i>M</i>) for some DFA&nbsp;<i>M</i></li>
+              <li><i>L</i> <span className="m-op">=</span> <i>L</i>(<i>M</i>) for some NFA&nbsp;<i>M</i></li>
+              <li><i>L</i> <span className="m-op">=</span> <i>L</i>(<i>G</i>) for some right linear CFG&nbsp;<i>G</i></li>
+              <li><i>L</i> <span className="m-op">=</span> <i>L</i>(<i>G</i>) for some strict right linear CFG&nbsp;<i>G</i></li>
             </ol>
           </div>
           <p className="result-note">
