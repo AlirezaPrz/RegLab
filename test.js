@@ -351,4 +351,65 @@ test("converters: automatonText round-trips, and errors name the field", () => {
   assert.throws(() => R.convertAutomaton("a b", "start: q0\nq0 c q0"), (e) => e.field === "input" && e.line === 2);
 });
 
+// pumping lemma (pumping.ts)
+
+const pl = (src, source = "spec", alpha = "a b") => R.readPumpLanguage(alpha, source, src);
+
+test("pumping: every k is decided exactly", () => {
+  const L = pl("ends in aa");
+  assert.deepStrictEqual(R.pumpSplit(L.dfa, "baa", { start: 0, end: 1 }).k, null); // bᵏaa stays in L
+  assert.strictEqual(R.pumpSplit(L.dfa, "baa", { start: 1, end: 2 }).k, 0);          // ba ∉ L
+  assert.deepStrictEqual(R.splitsOf("abc", 2).map((s) => [s.start, s.end]), [[0, 1], [0, 2], [1, 2]]);
+  assert.deepStrictEqual(R.checkSplit({ start: 1, end: 3 }, 2), { short: false, nonEmpty: true });
+});
+test("pumping: a w that beats p, and the smallest pumping length", () => {
+  const L = pl("ends in aa");
+  assert.strictEqual(R.beatingWord(L.dfa, 1).w, "aa");
+  assert.strictEqual(R.beatingWord(L.dfa, 2).w, "aa");
+  assert.strictEqual(R.beatingWord(L.dfa, 3), null);
+  assert.strictEqual(R.pumpingLength(L.dfa), 3);
+  // (ab)*: the dead state makes 3 states, but p = 2 already works
+  assert.strictEqual(R.pumpingLength(pl("(ab)*", "regex").dfa), 2);
+  // a finite language is pumpable vacuously once p is longer than its words
+  const fin = pl("|w| < 3");
+  assert.strictEqual(R.pumpingLength(fin.dfa), 3);
+  assert.strictEqual(R.challenge(fin.dfa, 3), null);
+});
+test("pumping: beatingWord agrees with brute force", () => {
+  for (const [src, source] of [["ends in aa", "spec"], ["#_aba(w) > 0", "spec"], ["first = last", "spec"], ["(ab)*", "regex"], ["a*b*", "regex"], ["|w| mod 3 = 0", "spec"], ["#_a(w) = 2", "spec"]]) {
+    const L = pl(src, source);
+    for (let p = 1; p <= 5; p++) {
+      // brute force: does some w of length p..p+6 in L have no split that pumps?
+      let found = null;
+      for (let n = p; n <= p + 6 && found === null; n++) {
+        for (let i = 0; i < 2 ** n && found === null; i++) {
+          const w = [...i.toString(2).padStart(n, "0")].map((c) => (c === "0" ? "a" : "b")).join("");
+          if (R.accepts(L.dfa, w) && R.splitsOf(w, p).every((s) => R.pumpSplit(L.dfa, w, s).k !== null)) found = w;
+        }
+      }
+      const beaten = R.beatingWord(L.dfa, p);
+      assert.strictEqual(beaten === null, found === null, `${src}, p = ${p}`);
+      if (beaten) {
+        assert.strictEqual(beaten.w.length, found.length, `${src}, p = ${p}: shortest`);
+        assert(beaten.fails.every((f) => !R.accepts(L.dfa, R.pump(beaten.w, f.split, f.k))), `${src}, p = ${p}: each split fails`);
+      }
+    }
+  }
+});
+test("pumping: the adversary, the student's w, and the pigeonhole split", () => {
+  const L = pl("ends in aa");
+  assert.deepStrictEqual(R.challenge(L.dfa, 2), { w: "aa", beats: true });
+  const c = R.challenge(L.dfa, 3);
+  assert(c && !c.beats && c.w.length >= 3 && R.accepts(L.dfa, c.w));
+  assert.deepStrictEqual(R.checkWord(L, "b a a", 3), { w: "baa", foreign: null, inL: true, longEnough: true });
+  assert.strictEqual(R.checkWord(L, "bca", 3).foreign, "c");
+  const ph = R.pigeonhole(L, "baaa", 3);
+  assert.deepStrictEqual(ph.split, { start: 0, end: 1 });
+  assert.strictEqual(R.pumpSplit(L.dfa, "baaa", ph.split).k, null);
+  // descriptions keep their state meanings for the hints; regexes use the minimal DFA
+  assert.strictEqual(L.says[0], "not ends in a");
+  assert.strictEqual(pl("(ab)*", "regex").says, null);
+  assert.throws(() => pl("(ab", "regex"), (e) => e.field === "language");
+});
+
 console.log(`\n${passed} passed`);

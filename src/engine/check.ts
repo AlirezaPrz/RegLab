@@ -253,7 +253,8 @@ export function probe(raw: string, lang: Language, ans: Answer | null): Probe {
 }
 
 
-function modelFromDfa(d: DFA, names = d.accept.map((_, i) => "q" + i)): AutomatonModel {
+/** An automaton ready to draw from a DFA, states named q0, q1, … unless `names` are given. */
+export function modelFromDfa(d: DFA, names = d.accept.map((_, i) => "q" + i)): AutomatonModel {
   return {
     names,
     start: d.start,
@@ -433,7 +434,7 @@ export interface InputError {
 }
 
 /** Tags an error with its input, wrapping non-engine errors so callers see one type. */
-function tag(e: unknown, field: Field): EngineError & { field: Field } {
+export function tag(e: unknown, field: Field): EngineError & { field: Field } {
   const err = (e instanceof EngineError ? e : new EngineError(e instanceof Error ? e.message : String(e))) as EngineError & { field: Field };
   err.field = field;
   return err;
