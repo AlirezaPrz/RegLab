@@ -1,5 +1,5 @@
 /** Regex → automata: the NFA built from a regex, the DFA the subset construction makes from it, and the smallest DFA. */
-import { Fragment, useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { automatonText, convertRegex, type AutomatonModel, type RegexConversion } from "../../engine/index.ts";
 import { Diagram, DRAW_LIMIT } from "../../diagram/LazyDiagram.tsx";
 import { TransitionTable } from "../../diagram/TransitionTable.tsx";
@@ -10,6 +10,8 @@ import { SampleStrings } from "../../ui/SampleStrings.tsx";
 import { TypesetRegex } from "../../ui/Typeset.tsx";
 import { CopyButton } from "../../ui/CopyButton.tsx";
 import { MergeTable } from "../../ui/MergeTable.tsx";
+import { Pipeline } from "../../ui/Pipeline.tsx";
+import { SubsetTable } from "../../ui/SubsetTable.tsx";
 import { plural } from "../../ui/text.ts";
 import { REGEX_EXAMPLES } from "./examples.ts";
 import { useConversion } from "./useConversion.ts";
@@ -41,7 +43,6 @@ export function RegexToAutomata({ switcher, draft, onChange, onConvertBack }: {
 }) {
   const ids = { rx: useId(), help: useId(), err: useId(), out: useId(), tabs: useId() };
   const rxRef = useRef<HTMLInputElement>(null);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [step, setStep] = useState<Step>("nfa");
   const { result: c, input, error, errorInput, stale } = useConversion(convertRegex, draft.alphabet, draft.text);
   const rxErr = error && error.field !== "alphabet" ? error : null;
@@ -49,11 +50,6 @@ export function RegexToAutomata({ switcher, draft, onChange, onConvertBack }: {
 
   const model: AutomatonModel | null = c ? c[step] : null;
   const accepting = c ? new Set(c.nfa.names.filter((_, i) => c.nfa.accept[i])) : new Set<string>();
-  const moveTab = (i: number) => {
-    const n = (i + STEPS.length) % STEPS.length;
-    setStep(STEPS[n].id);
-    tabRefs.current[n]?.focus();
-  };
 
   return (
     <>
@@ -106,23 +102,8 @@ export function RegexToAutomata({ switcher, draft, onChange, onConvertBack }: {
         ) : (
           <>
             {stale && <p className="stale-note" role="status">Showing the last expression that could be read. Fix the error above to update.</p>}
-            <div className="pipeline" role="tablist" aria-label="Automata built from R, in order">
-              {STEPS.map((s, i) => (
-                <Fragment key={s.id}>
-                  {i > 0 && <span className="pipeline-arrow" aria-hidden="true">→</span>}
-                  <button ref={(el) => { tabRefs.current[i] = el; }} type="button" role="tab" id={`${ids.tabs}-${s.id}`}
-                    aria-selected={step === s.id} aria-controls={`${ids.tabs}-panel`} tabIndex={step === s.id ? 0 : -1}
-                    className="pipeline-step" onClick={() => setStep(s.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowRight") { e.preventDefault(); moveTab(i + 1); }
-                      if (e.key === "ArrowLeft") { e.preventDefault(); moveTab(i - 1); }
-                    }}>
-                    <span className="pipeline-name">{s.name}</span>
-                    <span className="pipeline-count">{plural(c[s.id].names.length, "state")}</span>
-                  </button>
-                </Fragment>
-              ))}
-            </div>
+            <Pipeline steps={STEPS.map((s) => ({ ...s, detail: plural(c[s.id].names.length, "state") }))} selected={step} onSelect={setStep}
+              label="Automata built from R, in order" idBase={ids.tabs} />
 
             <div role="tabpanel" id={`${ids.tabs}-panel`} aria-labelledby={`${ids.tabs}-${step}`}>
               <p className="out-caption">{caption(step, c)}</p>
@@ -135,24 +116,7 @@ export function RegexToAutomata({ switcher, draft, onChange, onConvertBack }: {
                         <TransitionTable model={model!} caption={STEPS.find((s) => s.id === step)!.name} />
                       </>}
                 </div>
-                {step === "dfa" && (
-                  <table className="ttable side-table">
-                    <caption>What each DFA state stands for</caption>
-                    <thead><tr><th scope="col">DFA state</th><th scope="col">Set of NFA states</th></tr></thead>
-                    <tbody>
-                      {c.dfa.names.map((name, i) => (
-                        <tr key={name}>
-                          <th scope="row" className="mono">{name}</th>
-                          <td className="mono">
-                            {"{"}{c.subsets[i].map((q, k) => (
-                              <Fragment key={q}>{k > 0 && ", "}{accepting.has(q) ? <b>{q}</b> : q}</Fragment>
-                            ))}{"}"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+                {step === "dfa" && <SubsetTable names={c.dfa.names} subsets={c.subsets} accepting={accepting} />}
                 {step === "minimal" && <MergeTable names={c.minimal.names} merged={c.merged} caption="Which DFA states each one merges" />}
               </div>
               <div className="actions">

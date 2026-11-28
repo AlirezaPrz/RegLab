@@ -40,16 +40,18 @@ src/
                   pigeonhole split the hints point to
   state/        useWorkbench: the study session (language → answer → feedback → probe)
   features/
-    home/       the landing page (#/): what RegLab is, the tools, a scroll walkthrough of the
-                regular-languages tool (HowItWorks), and the BIG RESULT
+    home/       the landing page (#/): what RegLab is, the tools, how each tool works (a chapter
+                per tool, each laid out the way its tool works), and the BIG RESULT
     check/      the regular-languages tool (#/regular; #/check still works); StuckSection is the hints
     convert/    the regex ⇄ automata converter (#/convert)
     pumping/    the pumping-lemma game (#/pumping): usePumping holds the moves, WordStrip draws w
-                with its cuts and underbraces, Statement is the notes' definition lit by move
+                with its cuts and underbraces, Statement is the notes' definition lit by move,
+                Pumped the xyᵏz rows
   diagram/      dagre layout (layout.ts) and the SVG / table renderer
   ui/           shared pieces: the language band (LanguageBand), the hint ladder (HintLadder), the
-                alphabet field, automaton editor, sample strings, symbol keys, field errors, typeset
-                notation, icons
+                NFA → DFA → smallest DFA steps (Pipeline), the subset and merge tables, the alphabet
+                field, automaton editor, sample strings, symbol keys, field errors, typeset notation,
+                icons
   styles/       tokens.css (light and dark themes) and app.css
 src/assets/fonts/  a subset of STIX Two Math for operators (SIL OFL 1.1, licence alongside)
 test.js         engine tests

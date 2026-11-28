@@ -1,10 +1,17 @@
-/** The landing walkthrough: as four steps scroll by, a pinned mini tool highlights the part each describes. */
+/**
+ * How each tool works, one chapter per tool, each laid out the way its tool works: Regular Languages as
+ * a scroll walkthrough beside a pinned mini tool, Regex ⇄ Automata as its pipeline, Pumping Lemma as
+ * the game under its definition.
+ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readLanguage, readAnswer, checkAnswer, samples } from "../../engine/index.ts";
 import { Definition } from "../../ui/Typeset.tsx";
 import { StringToken } from "../../ui/StringToken.tsx";
 import { Diagram } from "../../diagram/LazyDiagram.tsx";
 import { Verdict, conflationClaimNumber } from "../check/FeedbackPanel.tsx";
+import { ChapterLink } from "./ChapterLink.tsx";
+import { ConvertChapter } from "./ConvertChapter.tsx";
+import { PumpingChapter } from "./PumpingChapter.tsx";
 
 // a DFA for "exactly one a" that can't tell one a from two, so every part of the feedback appears
 const LANGUAGE = { alphabet: "a b", text: "#_a(w) = 1" };
@@ -71,6 +78,17 @@ function Stage({ demo, step, only = false }: { demo: Demo; step: number; only?: 
 }
 
 export function HowItWorks() {
+  return (
+    <>
+      <RegularChapter />
+      <ConvertChapter />
+      <PumpingChapter />
+    </>
+  );
+}
+
+/** As four steps scroll by, a pinned mini tool highlights the part each describes. */
+function RegularChapter() {
   const demo = useMemo(buildDemo, []);
   const narrow = useMedia("(max-width: 900px)");
   const [step, setStep] = useState(0);
@@ -85,18 +103,23 @@ export function HowItWorks() {
   }, []);
 
   return (
-    <section className="how" aria-labelledby="how-h">
-      <h2 id="how-h" className="how-h">How the regular-languages tool works</h2>
+    <section className="how" aria-labelledby="how-regular">
+      <h2 className="how-h">How each tool works</h2>
+      <h3 id="how-regular" className="chapter-h">Regular Languages</h3>
+      <p className="chapter-lede">Answer a description with a regular expression, DFA or NFA, and see exactly where your answer goes wrong.</p>
       <div className="how-grid">
-        <ol className="how-steps">
-          {STEPS.map((s, i) => (
-            <li key={i} ref={(el) => { stepRefs.current[i] = el; }} data-step={i} className={i === step ? "is-current" : undefined}>
-              <h3 className="how-step-title"><span className="how-step-n" aria-hidden="true">{i + 1}</span>{s.title}</h3>
-              <p>{s.text}</p>
-              {narrow && <Stage demo={demo} step={i} only />}
-            </li>
-          ))}
-        </ol>
+        <div>
+          <ol className="how-steps">
+            {STEPS.map((s, i) => (
+              <li key={i} ref={(el) => { stepRefs.current[i] = el; }} data-step={i} className={i === step ? "is-current" : undefined}>
+                <h4 className="how-step-title"><span className="how-step-n" aria-hidden="true">{i + 1}</span>{s.title}</h4>
+                <p>{s.text}</p>
+                {narrow && <Stage demo={demo} step={i} only />}
+              </li>
+            ))}
+          </ol>
+          <ChapterLink href="#/regular" name="Regular Languages" />
+        </div>
         {!narrow && <Stage demo={demo} step={step} />}
       </div>
     </section>

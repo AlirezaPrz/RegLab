@@ -10,6 +10,7 @@ import { Diagram } from "../../diagram/LazyDiagram.tsx";
 import { EXAMPLES } from "./examples.ts";
 import { usePumping, type PumpDerived, type PumpState, type PumpAction } from "./usePumping.ts";
 import { Statement } from "./Statement.tsx";
+import { Pumped, PumpRows } from "./Pumped.tsx";
 import { WordStrip } from "./WordStrip.tsx";
 import "./pumping.css";
 
@@ -20,36 +21,11 @@ const K = <i className="math">k</i>;
 const op = (s: string) => <span className="m-op">{s}</span>;
 const symbols = (n: number) => `${n} symbol${n === 1 ? "" : "s"}`;
 
-/** xyᵏz with every copy of y tinted, as a string token. */
-function Pumped({ w, split, k }: { w: string; split: Split; k: number }) {
-  const x = w.slice(0, split.start), y = w.slice(split.start, split.end), z = w.slice(split.end);
-  if (!x && !z && k === 0) return <span className="tok">{show("")}</span>;
-  return (
-    <span className="tok pumped">
-      {x}{Array.from({ length: k }, (_, i) => <span key={i} className="pumped-y">{y}</span>)}{z}
-    </span>
-  );
-}
-
-/** The ks worth showing: 0 to 3, the one that breaks the split, and nothing past it. */
-const shownKs = (broken: number | null) => (broken === null ? [0, 1, 2, 3] : Array.from({ length: Math.min(broken, 3) + 1 }, (_, i) => i).concat(broken > 3 ? [broken] : []));
-
-/** The adversary's reply: xyᵏz for small k, and the k that breaks the split, if any. */
+/** The adversary's reply: xyᵏz for small k, and why no larger k can break the split, if none does. */
 function Reply({ w, split, broken, cycleFrom }: { w: string; split: Split; broken: number | null; cycleFrom: number }) {
   return (
     <>
-      <ul className="pump-rows">
-        {shownKs(broken).map((k) => {
-          const inL = k !== broken;
-          return (
-            <li key={k} className={inL ? "is-in" : "is-out"}>
-              <span className="pump-k math"><i>k</i> = {k}</span>
-              <Pumped w={w} split={split} k={k} />
-              <span className="pump-in math">{inL ? <>{op("∈")} <i>L</i></> : <>{op("∉")} <i>L</i></>}</span>
-            </li>
-          );
-        })}
-      </ul>
+      <PumpRows w={w} split={split} broken={broken} />
       {broken === null && (
         <p className="out-caption">
           From {K} = {cycleFrom} on, the DFA only revisits states it was already in after fewer copies of <i className="math">y</i>,
