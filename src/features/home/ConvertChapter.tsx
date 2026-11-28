@@ -31,8 +31,8 @@ export function ConvertChapter() {
   const current = STEPS.find((s) => s.id === step)!;
 
   return (
-    <section className="chapter chapter-band" aria-labelledby={ids.h}>
-      <div className="chapter-inner">
+    <section className="chapter" aria-labelledby={ids.h}>
+      <div className="chapter-panel">
         <h3 id={ids.h} className="chapter-h">Regex ⇄ Automata</h3>
         <p className="chapter-lede">The constructions from the proof of the BIG RESULT, run on one regular expression. Pick a step to see what it builds.</p>
 

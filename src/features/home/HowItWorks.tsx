@@ -104,23 +104,25 @@ function RegularChapter() {
 
   return (
     <section className="how" aria-labelledby="how-regular">
-      <h2 className="how-h">How each tool works</h2>
-      <h3 id="how-regular" className="chapter-h">Regular Languages</h3>
-      <p className="chapter-lede">Answer a description with a regular expression, DFA or NFA, and see exactly where your answer goes wrong.</p>
-      <div className="how-grid">
-        <div>
-          <ol className="how-steps">
-            {STEPS.map((s, i) => (
-              <li key={i} ref={(el) => { stepRefs.current[i] = el; }} data-step={i} className={i === step ? "is-current" : undefined}>
-                <h4 className="how-step-title"><span className="how-step-n" aria-hidden="true">{i + 1}</span>{s.title}</h4>
-                <p>{s.text}</p>
-                {narrow && <Stage demo={demo} step={i} only />}
-              </li>
-            ))}
-          </ol>
-          <ChapterLink href="#/regular" name="Regular Languages" />
+      <h2 id="how-each" className="how-h" tabIndex={-1}>How each tool works</h2>
+      <div className="chapter-panel">
+        <h3 id="how-regular" className="chapter-h">Regular Languages</h3>
+        <p className="chapter-lede">Answer a description with a regular expression, DFA or NFA, and see exactly where your answer goes wrong.</p>
+        <div className="how-grid">
+          <div>
+            <ol className="how-steps">
+              {STEPS.map((s, i) => (
+                <li key={i} ref={(el) => { stepRefs.current[i] = el; }} data-step={i} className={i === step ? "is-current" : undefined}>
+                  <h4 className="how-step-title"><span className="how-step-n" aria-hidden="true">{i + 1}</span>{s.title}</h4>
+                  <p>{s.text}</p>
+                  {narrow && <Stage demo={demo} step={i} only />}
+                </li>
+              ))}
+            </ol>
+            <ChapterLink href="#/regular" name="Regular Languages" />
+          </div>
+          {!narrow && <Stage demo={demo} step={step} />}
         </div>
-        {!narrow && <Stage demo={demo} step={step} />}
       </div>
     </section>
   );

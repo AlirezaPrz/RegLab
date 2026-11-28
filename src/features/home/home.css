@@ -2,63 +2,53 @@
 
 .home { --wrap: 1240px; }
 .home > section, .home > footer { max-width: var(--wrap); margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.home .nowrap { white-space: nowrap; }
 
-/* the statement */
-.home-hero { padding-top: clamp(56px, 9vw, 120px); padding-bottom: clamp(40px, 6vw, 72px); }
-.home-title { margin: 0; font: 600 clamp(2rem, 0.6rem + 5vw, 5rem)/1.04 var(--font-math); letter-spacing: -0.025em; max-width: 16em; text-wrap: balance; }
-.home-lede { margin: var(--space-5) 0 0; font-size: var(--step-1); line-height: 1.6; color: var(--ink-2); max-width: 60ch; }
+/* the statement, centred */
+.home-hero { padding-top: clamp(64px, 11vw, 150px); padding-bottom: clamp(56px, 8vw, 104px); text-align: center; }
+.home-title { margin: 0 auto; font: 650 clamp(1.875rem, 0.34rem + 6.29vw, 6rem)/1.02 var(--font-ui); letter-spacing: -0.045em; max-width: 14em; text-wrap: balance; }
+.home-lede { margin: var(--space-5) auto 0; font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem); line-height: 1.5; color: var(--ink-2); max-width: 44ch; text-wrap: balance; }
+.home-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-top: var(--space-6); }
+.btn-lg { padding: 14px 28px; font-size: var(--step-1); }
+.home-more { color: var(--accent); font-size: var(--step-1); font-weight: 500; text-decoration: none; }
+.home-more:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* the tools: one tile each, with a live example */
-.home-tools { padding-bottom: clamp(56px, 8vw, 104px); }
-.home-h2 { margin: 0 0 var(--space-4); font-size: var(--step-1); font-weight: 650; }
+.home-tools { padding-bottom: clamp(72px, 9vw, 128px); }
 .tools { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
 .tool-link {
-  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--space-5); height: 100%;
-  padding: var(--space-6); border: 1px solid var(--accent-line); border-radius: var(--radius);
-  background: var(--accent-soft); color: inherit; text-decoration: none;
-  transition: border-color 120ms, background-color 120ms;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--space-6); height: 100%;
+  padding: 36px 32px 32px; border-radius: var(--radius-xl); background: var(--paper); color: inherit; text-decoration: none;
+  transition: transform 260ms var(--ease-out);
 }
-.tool-link:hover { border-color: var(--accent); }
-.tool-name { display: block; font: 600 clamp(1.75rem, 1.3rem + 0.9vw, 2.125rem)/1.2 var(--font-math); letter-spacing: -0.01em; color: var(--ink); }
-.tool-what { display: block; margin-top: var(--space-2); font-size: var(--step-0); line-height: 1.55; color: var(--ink-2); max-width: 56ch; }
-.tool-open { display: inline-block; margin-top: var(--space-4); color: var(--accent); font-weight: 650; }
+.tool-link:hover { transform: translateY(-4px); }
+.tool-name { display: block; font: 650 clamp(1.75rem, 1.3rem + 0.9vw, 2.25rem)/1.15 var(--font-ui); letter-spacing: -0.035em; color: var(--ink); }
+.tool-what { display: block; margin-top: var(--space-3); font-size: var(--step-0); line-height: 1.55; color: var(--ink-2); max-width: 56ch; }
+.tool-open { display: inline-block; margin-top: var(--space-4); color: var(--accent); font-weight: 600; }
 .tool-link:hover .tool-open { text-decoration: underline; text-underline-offset: 4px; }
 /* the figures share one height across the row, formula on top and the drawing centred below */
-.tool-figure { align-self: end; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center; gap: var(--space-3); min-height: 13rem; padding: var(--space-4); border-radius: var(--radius-sm); background: var(--paper); }
+.tool-figure { align-self: end; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center; gap: var(--space-3); min-height: 13rem; padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--band); }
+.tool-figure .d-label-bg { fill: var(--band); }
 .tool-formula { font-size: var(--step-1); color: var(--ink); overflow-wrap: anywhere; }
 .tool-formula sup { font-size: 0.62em; vertical-align: 0.55em; line-height: 0; }
 .diagram-bare .diagram-svg { margin: 0 auto; }
 .tool-figure .strip-scroll { width: max-content; max-width: 100%; margin: 0 auto; }
 
-/* the theorem: a full-width band */
-.home > .home-result { max-width: none; padding: clamp(56px, 8vw, 104px) 0; background: var(--band); border-top: 1px solid var(--band-rule); border-bottom: 1px solid var(--band-rule); }
-.result-inner { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
-.result-h { margin: 0; font: 600 clamp(2rem, 1.4rem + 2.2vw, 3.25rem)/1.05 var(--font-math); letter-spacing: -0.02em; }
-.theorem { margin-top: var(--space-5); font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem); line-height: 1.5; color: var(--ink); max-width: 34em; }
-.theorem p { margin: 0; }
-.theorem strong { font-weight: 600; }
-.theorem ol { list-style: none; counter-reset: tfae; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-1); }
-.theorem li { counter-increment: tfae; padding-left: 2.2em; position: relative; }
-.theorem li::before { content: "(" counter(tfae) ")"; position: absolute; left: 0; color: var(--muted); }
-.result-note { margin: var(--space-5) 0 0; font-size: var(--step-0); line-height: 1.6; color: var(--ink-2); max-width: 58ch; }
-.result-note a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
-
-/* how each tool works: one chapter per tool, each laid out the way its tool works */
-.how-h { margin: 0 0 var(--space-7); font: 600 clamp(2rem, 1.4rem + 2.2vw, 3.25rem)/1.05 var(--font-math); letter-spacing: -0.02em; }
-/* chapter titles share the tool tiles' size, a step below the section's */
-.chapter-h { margin: 0; font: 600 clamp(1.75rem, 1.3rem + 0.9vw, 2.125rem)/1.2 var(--font-math); letter-spacing: -0.01em; text-wrap: balance; }
-.chapter-lede { margin: var(--space-2) 0 var(--space-6); font-size: var(--step-1); line-height: 1.6; color: var(--ink-2); max-width: 60ch; }
+/* how each tool works: one panel per tool, each laid out the way its tool works */
+.how-h { margin: 0 0 var(--space-6); font: 650 clamp(2.25rem, 1.2rem + 3.4vw, 4rem)/1.04 var(--font-ui); letter-spacing: -0.045em; scroll-margin-top: 24px; }
+.how-h:focus { outline: none; }
+.chapter-panel {
+  padding: clamp(28px, 4vw, 56px); border-radius: var(--radius-xl); background: var(--paper);
+}
+.chapter-h { margin: 0; font: 650 clamp(1.875rem, 1.3rem + 1.6vw, 2.75rem)/1.1 var(--font-ui); letter-spacing: -0.04em; text-wrap: balance; }
+.chapter-lede { margin: var(--space-3) 0 var(--space-7); font-size: var(--step-1); line-height: 1.55; color: var(--ink-2); max-width: 56ch; }
 .chapter-note { margin: var(--space-5) 0 0; font-size: var(--step-1); line-height: 1.6; color: var(--ink-2); max-width: 60ch; }
-.chapter-open { display: inline-block; margin-top: var(--space-5); color: var(--accent); font-weight: 650; text-decoration: none; }
+.chapter-open { display: inline-block; margin-top: var(--space-5); color: var(--accent); font-weight: 600; text-decoration: none; }
 .chapter-open:hover { text-decoration: underline; text-underline-offset: 4px; }
-.home .nowrap { white-space: nowrap; }
-.home > .chapter { padding-top: clamp(72px, 9vw, 120px); padding-bottom: clamp(72px, 9vw, 120px); }
-/* the middle chapter sits on a full-width band, so the three read as separate */
-.home > .chapter-band { max-width: none; padding-left: 0; padding-right: 0; background: var(--band); }
-.chapter-inner { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+.home > .chapter { padding-bottom: var(--space-4); }
+.how { padding-bottom: var(--space-4); }
 
 /* Regular Languages: steps scroll on the left while a pinned mini tool highlights each one */
-.how { padding-bottom: clamp(56px, 8vw, 104px); }
 .how-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-7); align-items: start; }
 .how-steps { list-style: none; margin: 0; padding: 0; }
 .how-steps > li { min-height: 55svh; padding-top: 14svh; color: var(--muted); transition: color 200ms; }
@@ -66,24 +56,25 @@
 .how-steps > li:last-child { min-height: 40svh; }
 .how-steps > li.is-current { color: var(--ink-2); }
 .how-steps p { margin: var(--space-3) 0 0; font-size: var(--step-1); line-height: 1.6; max-width: 40ch; text-wrap: pretty; }
-.how-step-title { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font: 600 var(--step-2)/1.25 var(--font-math); letter-spacing: -0.015em; color: inherit; }
+.how-step-title { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font: 650 var(--step-2)/1.25 var(--font-ui); letter-spacing: -0.03em; color: inherit; }
 .how-steps > li.is-current .how-step-title { color: var(--ink); }
-.how-step-n { flex: none; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; border: 1.5px solid currentColor; font-size: 0.6em; font-family: var(--font-ui); }
-.how-steps > li.is-current .how-step-n { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.how-step-n { flex: none; display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--tok); color: var(--muted); font-size: 0.62em; font-weight: 600; transform: translateY(-0.12em); transition: background-color 200ms, color 200ms; }
+.how-steps > li.is-current .how-step-n { background: var(--accent); color: var(--accent-ink); }
 
 .how-stage {
   position: sticky; top: 88px;
   display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-3);
-  padding: var(--space-4); border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--paper);
+  padding: var(--space-3); border-radius: var(--radius-lg); background: var(--band);
 }
-/* active parts are outlined and tinted; the rest keep full contrast */
-.stage-part { min-width: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius-sm); transition: border-color 300ms var(--ease-out), background-color 300ms var(--ease-out); }
+.how-stage .d-label-bg { fill: var(--paper); }
+/* active parts are ringed in the accent; the rest keep full contrast */
+.stage-part { min-width: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--paper); outline: 2px solid transparent; outline-offset: -2px; transition: outline-color 300ms var(--ease-out), background-color 300ms var(--ease-out); }
 .stage-lang, .stage-verdict { grid-column: 1 / -1; }
-.stage-lang { background: var(--band); }
+.stage-lang .tok { background: var(--tok); }
 .stage-def { margin: 0; font-size: var(--step-2); }
 .stage-samples { margin: var(--space-2) 0 0; font-size: var(--step-sm); }
 .stage-code { margin: 0; font: var(--step-sm)/1.7 var(--font-mono); color: var(--ink); white-space: pre; }
-.stage-diagram { align-self: center; }
+.stage-diagram { align-self: stretch; display: grid; align-items: center; }
 .stage-verdict .verdict-head { padding-top: 10px; }
 .stage-verdict .claims li { margin: 0 -8px; padding: 4px 8px 4px calc(2.4em + 8px); border-radius: var(--radius-sm); transition: background-color 300ms var(--ease-out); }
 .stage-verdict .claims li::before { left: 8px; top: 4px; }
@@ -91,7 +82,7 @@
 .how-stage[data-step="0"] .stage-lang,
 .how-stage[data-step="1"] .stage-answer, .how-stage[data-step="1"] .stage-diagram,
 .how-stage[data-step="2"] .stage-verdict,
-.how-stage[data-step="3"] .stage-verdict, .how-stage[data-step="3"] .stage-diagram { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.how-stage[data-step="3"] .stage-verdict, .how-stage[data-step="3"] .stage-diagram { outline-color: var(--accent); }
 /* within the verdict, the claim the step is about */
 .how-stage[data-step="2"] .claims li:first-child,
 .how-stage[data-step="3"] .claims li:nth-child(2) { background: var(--accent-soft); }
@@ -99,9 +90,10 @@
 /* Regex ⇄ Automata: the regex, the converter's pipeline, and the chosen automaton drawn large */
 .chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-2); margin-bottom: var(--space-5); }
 .chain .pipeline { margin: 0; }
-.chain-input { display: grid; align-content: center; margin: 0; padding: 10px 18px; white-space: nowrap; border-radius: var(--radius); background: var(--paper); font-size: var(--step-1); color: var(--ink); }
+.chain-input { display: grid; align-content: center; margin: 0; padding: 12px 20px; white-space: nowrap; border-radius: var(--radius-lg); background: var(--ink); color: var(--paper); font-size: var(--step-1); }
 .chain-caption { margin: 0 0 var(--space-4); font-size: var(--step-1); line-height: 1.6; color: var(--ink-2); max-width: 66ch; }
-.chain-figure { min-height: 20rem; align-items: center; padding: var(--space-5); border-radius: var(--radius); background: var(--paper); }
+.chain-figure { min-height: 20rem; align-items: center; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--band); }
+.chain-figure .d-label-bg { fill: var(--band); }
 .chain-back { margin: var(--space-5) 0 0; font-size: var(--step-1); line-height: 1.6; color: var(--ink-2); max-width: 66ch; }
 .chain-back .math { color: var(--ink); }
 .chain-back sup { font-size: 0.62em; vertical-align: 0.55em; line-height: 0; }
@@ -109,15 +101,15 @@
 /* Pumping Lemma: the definition across the top, each move under the quantifier it plays; rows line up across moves */
 .board { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between; column-gap: var(--space-5); row-gap: var(--space-3); }
 .board-move { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; min-width: 0; }
-.board-q { display: grid; gap: 2px; align-content: start; margin: 0 0 0 -10px; padding: 6px 10px; border-radius: var(--radius); font-size: var(--step-2); line-height: 1.4; color: var(--ink); white-space: nowrap; }
+.board-q { display: grid; gap: 2px; align-content: start; margin: 0 0 0 -12px; padding: 8px 12px; border-radius: var(--radius); font-size: 1.375rem; line-height: 1.4; color: var(--ink); white-space: nowrap; }
 .board-q sup { font-size: 0.62em; vertical-align: 0.55em; line-height: 0; }
-.board-who { font: var(--step--1)/1.3 var(--font-ui); color: var(--ink-2); }
+.board-who { font: 500 var(--step--1)/1.3 var(--font-ui); color: var(--ink-2); }
 .board-play { padding-top: var(--space-3); }
 .board-play .pump-rows { margin: 0; }
 .board-play .strip { margin-top: 0; }
 .board-value { margin: 0; font-size: var(--step-2); color: var(--ink); }
 /* captions take the width the moves give them, rather than widening their column */
-.board-caption { width: 0; min-width: max(100%, 12rem); margin: 0; font-size: var(--step-1); line-height: 1.55; color: var(--ink-2); }
+.board-caption { width: 0; min-width: max(100%, 12rem); margin: 0; font-size: var(--step-0); line-height: 1.55; color: var(--ink-2); }
 .board-caption sup { font-size: 0.62em; vertical-align: 0.55em; line-height: 0; }
 .board-verdict { margin-top: var(--space-7); max-width: 60rem; }
 /* the moves come in turn order as the board scrolls in, each quantifier lit as its move lands */
@@ -128,25 +120,46 @@
 @keyframes board-lit { 0%, 45% { background-color: var(--accent-soft); } }
 @media (prefers-reduced-motion: reduce) {
   .board-wrap[data-play] .board-move, .board-wrap[data-play] .board-verdict, .board-wrap[data-play] .board-q { opacity: 1; animation: none; }
+  .tool-link, .tool-link:hover { transform: none; }
 }
 
-/* close: the name, cropped by the bottom edge */
-.home > .home-foot { max-width: none; padding: clamp(64px, 9vw, 120px) 0 0; background: var(--ink); color: var(--paper); overflow: hidden; }
+/* the close: the theorem on a dark field, running into the name */
+.home > .home-result, .home > .home-foot {
+  max-width: none;
+  color-scheme: dark;
+  --ground: #0b0b0e; --paper: #151518; --ink: #f5f5f7; --ink-2: #c7c7cc; --muted: #98989f; --accent: #4aa3ff;
+  background: var(--ground); color: var(--ink);
+}
+.home > .home-result { margin-top: clamp(72px, 9vw, 128px); padding: clamp(80px, 10vw, 140px) 0 clamp(56px, 7vw, 96px); }
+.result-inner { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+.result-h { margin: 0; font: 650 clamp(2.5rem, 1.2rem + 4.2vw, 5rem)/1.02 var(--font-ui); letter-spacing: -0.045em; }
+.theorem { margin-top: var(--space-6); font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem); line-height: 1.5; color: var(--ink); max-width: 34em; }
+.theorem p { margin: 0; }
+.theorem strong { font-weight: 600; }
+.theorem ol { list-style: none; counter-reset: tfae; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.theorem li { counter-increment: tfae; padding-left: 2.2em; position: relative; }
+.theorem li::before { content: "(" counter(tfae) ")"; position: absolute; left: 0; color: var(--muted); }
+.result-note { margin: var(--space-6) 0 0; font-size: var(--step-1); line-height: 1.6; color: var(--ink-2); max-width: 58ch; }
+.result-note a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.result-note a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* the name, cropped by the bottom edge */
+.home > .home-foot { padding: 0; overflow: hidden; }
 .home-foot-name {
   max-width: var(--wrap); margin: 0 auto; padding: 0 24px;
-  font: 600 clamp(7rem, 2rem + 24vw, 26rem)/0.8 var(--font-math); letter-spacing: -0.045em;
-  white-space: nowrap; transform: translateY(26%); margin-bottom: -0.12em;
+  font: 700 clamp(7rem, 2rem + 24vw, 26rem)/0.8 var(--font-ui); letter-spacing: -0.065em; color: var(--ink);
+  white-space: nowrap; transform: translateY(24%); margin-bottom: -0.1em;
 }
 
 @media (max-width: 900px) {
   /* one column: each step carries its own part of the mini tool */
   .how-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .how-stage.is-inline { position: static; margin-top: var(--space-4); grid-template-columns: minmax(0, 1fr); padding: var(--space-3); }
-  .how-stage.is-inline .stage-part { border-color: transparent; box-shadow: none; }
+  .how-stage.is-inline { position: static; margin-top: var(--space-4); grid-template-columns: minmax(0, 1fr); padding: var(--space-2); }
+  .how-stage.is-inline .stage-part { outline-color: transparent; }
   .how-stage.is-inline .claims li { background: none; }
   .how-stage.is-inline[data-step="2"] .claims li:not(:first-child), .how-stage.is-inline .notes,
   .how-stage.is-inline[data-step="3"] .claims li:first-child, .how-stage.is-inline[data-step="3"] .verdict-lede { display: none; }
-  .how-steps > li, .how-steps > li:last-child { min-height: 0; padding-top: var(--space-6); color: var(--ink-2); }
+  .how-steps > li, .how-steps > li:last-child { min-height: 0; padding-top: var(--space-7); color: var(--ink-2); }
   .how-steps > li:first-child { padding-top: 0; }
   .how-steps > li .how-step-title { color: var(--ink); }
   .tools { grid-template-columns: minmax(0, 1fr); }
@@ -163,9 +176,10 @@
   .board-move:nth-child(n + 3) { margin-top: var(--space-5); }
 }
 @media (max-width: 640px) {
-  .home > section, .result-inner, .home-foot-name { padding-left: 16px; padding-right: 16px; }
-  .tool-link { padding: var(--space-5); }
-  .chapter-inner { padding: 0 16px; }
+  .home > section, .result-inner, .home-foot-name { padding-left: 12px; padding-right: 12px; }
+  .home-hero { padding-left: 20px; padding-right: 20px; }
+  .tool-link { padding: 28px 22px 22px; border-radius: var(--radius-lg); }
+  .chapter-panel { padding: 28px 18px; border-radius: var(--radius-lg); }
   .chain-figure { min-height: 0; padding: var(--space-3); }
   /* one move after another, each under its quantifier */
   .board { grid-template-columns: minmax(0, 1fr); }

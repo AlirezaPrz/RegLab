@@ -55,37 +55,39 @@ export function PumpingChapter() {
 
   return (
     <section className="chapter" aria-labelledby={headingId}>
-      <h3 id={headingId} className="chapter-h">Pumping Lemma</h3>
-      <p className="chapter-lede">
-        Show a regular language is pumpable by playing its definition as a game. Here{" "}
-        <span className="math nowrap"><i>L</i> <span className="m-op">=</span> <i>L</i>(<TypesetRegex text="(ab)*" />)</span>.
-      </p>
+      <div className="chapter-panel">
+        <h3 id={headingId} className="chapter-h">Pumping Lemma</h3>
+        <p className="chapter-lede">
+          Show a regular language is pumpable by playing its definition as a game. Here{" "}
+          <span className="math nowrap"><i>L</i> <span className="m-op">=</span> <i>L</i>(<TypesetRegex text="(ab)*" />)</span>.
+        </p>
 
-      <div ref={board} className="board-wrap">
-        <ol className="board" aria-label="One game, move by move">
-          {QUANTIFIERS.map((q, i) => (
-            <li key={i} className="board-move" style={{ "--i": i } as CSSProperties}>
-              <p className="board-q"><span className="math">{q.body}</span><span className="board-who">{q.who}</span></p>
-              <p className="board-caption">{moves[i].caption}</p>
-              <div className="board-play">{moves[i].play}</div>
-            </li>
-          ))}
-        </ol>
-        {game.reply.k === null && game.proved && (
-          <div className="verdict verdict-good board-verdict" style={{ "--i": 4 } as CSSProperties}>
-            <div className="verdict-head">
-              <span className="verdict-mark"><Icon name="check" size={20} /></span>
-              <p className="verdict-title"><i className="math">L</i> is pumpable.</p>
+        <div ref={board} className="board-wrap">
+          <ol className="board" aria-label="One game, move by move">
+            {QUANTIFIERS.map((q, i) => (
+              <li key={i} className="board-move" style={{ "--i": i } as CSSProperties}>
+                <p className="board-q"><span className="math">{q.body}</span><span className="board-who">{q.who}</span></p>
+                <p className="board-caption">{moves[i].caption}</p>
+                <div className="board-play">{moves[i].play}</div>
+              </li>
+            ))}
+          </ol>
+          {game.reply.k === null && game.proved && (
+            <div className="verdict verdict-good board-verdict" style={{ "--i": 4 } as CSSProperties}>
+              <div className="verdict-head">
+                <span className="verdict-mark"><Icon name="check" size={20} /></span>
+                <p className="verdict-title"><i className="math">L</i> is pumpable.</p>
+              </div>
+              <p className="verdict-lede">
+                {it("p")} <span className="m-op">=</span> {P} works for every {it("w")} <span className="m-op">∈</span> {it("L")} with
+                |{it("w")}| <span className="m-op">≥</span> {P}, not only this one: the tool checks them all. <span className="qed" aria-hidden="true" />
+              </p>
             </div>
-            <p className="verdict-lede">
-              {it("p")} <span className="m-op">=</span> {P} works for every {it("w")} <span className="m-op">∈</span> {it("L")} with
-              |{it("w")}| <span className="m-op">≥</span> {P}, not only this one: the tool checks them all. <span className="qed" aria-hidden="true" />
-            </p>
-          </div>
-        )}
+          )}
+        </div>
+        <p className="chapter-note">Stuck on another language? The hints trace {it("w")} through a DFA for {it("L")} and point at the loop to cut.</p>
+        <ChapterLink href="#/pumping" name="Pumping Lemma" />
       </div>
-      <p className="chapter-note">Stuck on another language? The hints trace {it("w")} through a DFA for {it("L")} and point at the loop to cut.</p>
-      <ChapterLink href="#/pumping" name="Pumping Lemma" />
     </section>
   );
 }

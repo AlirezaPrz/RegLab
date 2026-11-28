@@ -4,20 +4,20 @@
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: var(--space-5); }
 .chips .label { margin: 0 var(--space-2) 0 0; }
 .chip {
-  min-height: 36px; padding: 4px 12px; border: 1px solid var(--band-rule); border-radius: var(--radius);
-  background: var(--paper); color: var(--ink); font-size: var(--step-sm); line-height: 1.35;
-  transition: border-color 120ms, background-color 120ms;
+  min-height: 36px; padding: 4px 14px; border: 1.5px solid transparent; border-radius: var(--radius-pill);
+  background: var(--band); color: var(--ink); font-size: var(--step-sm); line-height: 1.35;
+  transition: border-color 160ms, background-color 160ms;
 }
-.chip:hover { border-color: var(--rule-strong); }
+.chip:hover { background: color-mix(in oklab, var(--band) 92%, var(--ink)); }
 .chip.is-on { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 
-/* the automaton being converted, on paper inside the band */
-.convert-machine { padding: var(--space-3) var(--space-4); border: 1px solid var(--band-rule); border-radius: var(--radius); background: var(--paper); min-height: 180px; }
+/* the automaton being converted, on a panel beside the controls */
+.convert-machine { padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--paper); min-height: 180px; }
 .convert-machine .out-empty { margin: var(--space-4) 0; }
 
 /* a stale result keeps full contrast; the note and the faded diagram mark it */
 .band-definition .is-stale .definition { color: var(--muted); }
 
 /* the regex, set like the definition it is */
-.convert-regex { margin: 0 0 var(--space-3); font-size: var(--step-3); line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.convert-regex { margin: 0 0 var(--space-3); font-size: var(--step-3); line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
 .convert-regex sup { font-size: 0.62em; vertical-align: 0.55em; line-height: 0; }
