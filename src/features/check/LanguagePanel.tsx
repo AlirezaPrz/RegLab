@@ -1,119 +1,24 @@
-/** The language band: an example or your own description, typeset with sample strings. */
-import { useId, useRef } from "react";
 import type { Dispatch } from "react";
 import type { Action, Derived, WorkbenchState } from "../../state/useWorkbench.ts";
 import { EXAMPLES } from "../../state/examples.ts";
-import { FieldError, selectInInput } from "../../ui/FieldError.tsx";
-import { AlphabetField } from "../../ui/AlphabetField.tsx";
-import { SampleStrings } from "../../ui/SampleStrings.tsx";
-import { Definition } from "../../ui/Typeset.tsx";
-import { Segmented } from "../../ui/Segmented.tsx";
+import { LanguageBand } from "../../ui/LanguageBand.tsx";
 
-/** The description forms, shown under "Condition syntax". */
-const SYNTAX: [string, string][] = [
-  ["#_ab(w) = 1", "how often ab appears"],
-  ["#_bab(w) > 0", "contains bab"],
-  ["starts with aba", "prefix"],
-  ["ends in aa", "suffix"],
-  ["|w| = 3", "length"],
-  ["first = last", "first and last symbols"],
-  ["sum mod 3 = 0", "sum of the digits (digit alphabets)"],
-  ["= != >= <= > <", "compare a count, length or sum"],
-  ["mod 2 = 0", "even; mod m = r in general"],
-  ["and  or  xor  not", "combine, with ( )"],
-];
-
-const SPEC_HELP = (
-  <details className="syntax">
-    <summary>Condition syntax</summary>
-    <dl>
-      {SYNTAX.map(([k, v]) => <div key={k}><dt><code>{k}</code></dt><dd>{v}</dd></div>)}
-    </dl>
-  </details>
-);
-
-/** `onTry` runs a sample string through "Try a string". */
+/** The Regular Languages band: descriptions only. `onTry` runs a sample string through "Try a string". */
 export function LanguagePanel({ state, derived, dispatch, onTry }: {
   state: WorkbenchState;
   derived: Derived;
   dispatch: Dispatch<Action>;
   onTry: (w: string) => void;
 }) {
-  const mode = state.example === "own" ? "own" : "examples";
-  const ids = { ex: useId(), lang: useId(), help: useId(), err: useId() };
-  const langRef = useRef<HTMLTextAreaElement>(null);
-  const err = derived.languageError;
-  // an empty description is still being written, not an error
-  const showErr = err && (err.field === "alphabet" || state.language.trim() !== "");
-  const langErr = showErr && err!.field === "language" ? err : null;
-  const alphaErr = showErr && err!.field === "alphabet" ? err : null;
-
   return (
-    <section className="band" aria-labelledby="lang-heading">
-      <div className="band-inner">
-        <div>
-          <div className="lang-head">
-            <h2 id="lang-heading" className="h-section">The language</h2>
-            <Segmented labelledBy="lang-heading" value={mode}
-              options={[{ value: "examples", label: "Examples" }, { value: "own", label: "Your own" }]}
-              onChange={(v) => dispatch({ type: "mode", value: v })} />
-          </div>
-
-          {mode === "examples" ? (
-            <>
-            {/* phones get a compact list instead of the cards (see app.css) */}
-            <div className="examples-select field">
-              <label htmlFor={ids.ex + "-select"} className="sr-only">Example language</label>
-              <select id={ids.ex + "-select"} value={state.example === "own" ? "" : state.example}
-                onChange={(e) => dispatch({ type: "example", value: Number(e.target.value) })}>
-                {EXAMPLES.map((ex, i) => <option key={i} value={i}>{ex.name}</option>)}
-              </select>
-            </div>
-            <fieldset className="examples">
-              <legend className="sr-only">Example languages</legend>
-              {EXAMPLES.map((ex, i) => (
-                <label key={i} className={"example" + (state.example === i ? " is-on" : "")}>
-                  <input type="radio" name={ids.ex} checked={state.example === i}
-                    onChange={() => dispatch({ type: "example", value: i })} />
-                  <span className="example-name">{ex.name}</span>
-                </label>
-              ))}
-            </fieldset>
-            <p className="help examples-note">The selected language is written out in course notation, with strings that are and aren't in it.</p>
-            <div className="examples-foot">
-              <button type="button" className="btn-quiet" onClick={() => dispatch({ type: "mode", value: "own" })}>Edit this one</button>
-              <button type="button" className="linkish-quiet" onClick={() => dispatch({ type: "blank" })}>Start from blank</button>
-            </div>
-            </>
-          ) : (
-            <>
-              <AlphabetField value={state.alphabet} error={alphaErr} onChange={(value) => dispatch({ type: "alphabet", value })} />
-              <div className="field">
-                <label htmlFor={ids.lang}>All strings w such that…</label>
-                <textarea id={ids.lang} ref={langRef} className="mono" rows={2} value={state.language}
-                  placeholder="ends in aa and |w| mod 2 = 0"
-                  spellCheck={false} autoComplete="off" autoCapitalize="off"
-                  aria-invalid={!!langErr} aria-describedby={[ids.help, langErr ? ids.err : ""].join(" ").trim()}
-                  onChange={(e) => dispatch({ type: "language", value: e.target.value })} />
-                {langErr && <FieldError id={ids.err} error={langErr} source={state.language} onLocate={() => selectInInput(langRef.current, langErr.from ?? 0, langErr.to ?? 0)} />}
-                <div id={ids.help} className="help">Describe which strings are in the language. {SPEC_HELP}</div>
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="band-definition" aria-live="polite">
-          {derived.language ? (
-            <>
-              <p className="definition"><Definition alphabet={derived.language.alphabet} text={state.language} /></p>
-              {derived.samples && <SampleStrings samples={derived.samples} of={<i className="math">L</i>} onTry={onTry} />}
-              <p className="help">Check these match what you meant before answering.</p>
-            </>
-          ) : (
-            <p className="definition definition-empty"><span className="math"><i>L</i> <span className="m-op">=</span> ?</span></p>
-          )}
-        </div>
-      </div>
-    </section>
+    <LanguageBand examples={EXAMPLES} picked={state.example}
+      onPick={(value) => dispatch({ type: "example", value })}
+      onOwn={() => dispatch({ type: "mode", value: "own" })}
+      onExamples={() => dispatch({ type: "mode", value: "examples" })}
+      onBlank={() => dispatch({ type: "blank" })}
+      alphabet={state.alphabet} onAlphabet={(value) => dispatch({ type: "alphabet", value })}
+      text={state.language} onText={(value) => dispatch({ type: "language", value })}
+      language={derived.language} error={derived.languageError} samples={derived.samples} onTry={onTry}
+      note="Check these match what you meant before answering." />
   );
 }

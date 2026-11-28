@@ -3,7 +3,7 @@
  * and the smallest DFA. Hints open in order and stay open, so there is one action at a time. State
  * counts are never shown, since the count is itself a hint. CheckView remounts this on a new language.
  */
-import { Fragment, useEffect, useId, useRef, useState, type Dispatch, type ReactNode } from "react";
+import { Fragment, useId, type Dispatch } from "react";
 import { automatonText, type Hints, type StateNote } from "../../engine/index.ts";
 import type { Action, WorkbenchState } from "../../state/useWorkbench.ts";
 import { Diagram, DRAW_LIMIT } from "../../diagram/LazyDiagram.tsx";
@@ -12,10 +12,8 @@ import { StringToken } from "../../ui/StringToken.tsx";
 import { TypesetRegex, TypesetSpec } from "../../ui/Typeset.tsx";
 import { CopyButton } from "../../ui/CopyButton.tsx";
 import { MergeTable } from "../../ui/MergeTable.tsx";
-import { scrollBehavior } from "../../ui/motion.ts";
+import { HintLadder, type Rung } from "../../ui/HintLadder.tsx";
 import { StateMark } from "../../ui/StateMark.tsx";
-
-type Step = 1 | 2 | 3 | 4;
 
 const W = <i className="math">w</i>;
 const L = <i className="math">L</i>;
@@ -71,30 +69,15 @@ function Drawing({ hints, which }: { hints: Hints; which: "dfa" | "smallest" }) 
 
 export function StuckSection({ state, hints, dispatch }: { state: WorkbenchState; hints: Hints | null; dispatch: Dispatch<Action> }) {
   const headingId = useId();
-  const [confirming, setConfirming] = useState(false);
-  const titles = useRef<Partial<Record<Step, HTMLHeadingElement | null>>>({});
-  const moved = useRef<Step | null>(null);
-  // a hint that just opened (or the solution that just closed) takes focus and scrolls into view
-  useEffect(() => {
-    const step = moved.current;
-    if (step === null) return;
-    moved.current = null;
-    const el = titles.current[step];
-    if (!el) return;
-    el.focus({ preventScroll: true });
-    el.scrollIntoView({ block: "start", behavior: scrollBehavior() });
-  }, [state.hintsOpened]);
   if (!hints) return null;
 
-  const opened = state.hintsOpened;
-  const open = (step: Step) => { moved.current = step; dispatch({ type: "openHint", step }); };
-  const hide = () => { moved.current = 3; setConfirming(false); dispatch({ type: "hideSolution" }); };
+  const hide = () => dispatch({ type: "hideSolution" });
   const smaller = hints.smallest.names.length < hints.dfa.names.length;
   const hasDead = hints.states.some((s) => s.sink === "dead"), hasAll = hints.states.some((s) => s.sink === "all");
 
-  const rungs: { step: Step; title: string; promise: string; body: () => ReactNode }[] = [
+  const rungs: Rung[] = [
     {
-      step: 1, title: "What to remember",
+      title: "What to remember", open: "Show this hint",
       promise: "What a DFA for this language has to keep track of while it reads a string.",
       body: () => (
         <>
@@ -120,7 +103,7 @@ export function StuckSection({ state, hints, dispatch }: { state: WorkbenchState
       ),
     },
     {
-      step: 2, title: "What each state means",
+      title: "What each state means", open: "Show this hint",
       promise: "The states of such a DFA, each described by what is true of the strings that lead to it.",
       body: () => (
         <>
@@ -134,7 +117,7 @@ export function StuckSection({ state, hints, dispatch }: { state: WorkbenchState
       ),
     },
     {
-      step: 3, title: "The full solution",
+      title: "The full solution", open: "Show the full solution…", solution: true,
       promise: "A complete DFA for the language, and a regular expression.",
       body: () => (
         <>
@@ -157,7 +140,7 @@ export function StuckSection({ state, hints, dispatch }: { state: WorkbenchState
     },
     // either the smaller DFA merging gives, or a note that the solution is already the smallest
     {
-      step: 4, title: "The smallest DFA",
+      title: "The smallest DFA", open: "Show the smallest DFA",
       promise: "Whether any states of the solution can be merged into a smaller DFA.",
       body: () => (!smaller ? (
         <p className="out-caption">
@@ -185,36 +168,7 @@ export function StuckSection({ state, hints, dispatch }: { state: WorkbenchState
       <div className="out">
         <h2 id={headingId} className="h-section" tabIndex={-1}>Stuck?</h2>
         <p className="out-caption">Each hint gives away a little more. Open them only as far as you need.</p>
-        <ol className="ladder" aria-label="Hints, in order">
-          {rungs.map((r) => {
-            const isOpen = r.step <= opened, isNext = r.step === opened + 1;
-            return (
-              <li key={r.step} className={"rung" + (!isOpen && !isNext ? " is-later" : "")}>
-                <h3 ref={(el) => { titles.current[r.step] = el; }} tabIndex={-1} className="rung-title">{r.title}</h3>
-                {isOpen ? <div className="rung-body">{r.body()}</div> : (
-                  <>
-                    <p className="rung-promise">{r.promise}{!isNext && <span className="sr-only"> Opens after the hint above.</span>}</p>
-                    {isNext && r.step !== 3 && (
-                      <button type="button" className="btn-quiet" onClick={() => open(r.step)}>{r.step === 4 ? "Show the smallest DFA" : "Show this hint"}</button>
-                    )}
-                    {isNext && r.step === 3 && !confirming && (
-                      <button type="button" className="btn-quiet btn-warn" onClick={() => setConfirming(true)}>Show the full solution…</button>
-                    )}
-                    {isNext && r.step === 3 && confirming && (
-                      <div className="confirm" role="group" aria-label="Confirm showing the solution">
-                        <p><strong>This shows a complete answer.</strong> Once you have seen it, this example stops being practice.</p>
-                        <div className="hint-actions">
-                          <button type="button" className="btn-quiet btn-warn" onClick={() => { setConfirming(false); open(3); }}>Show the solution</button>
-                          <button type="button" className="btn-quiet" autoFocus onClick={() => setConfirming(false)}>Keep trying</button>
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <HintLadder rungs={rungs} opened={state.hintsOpened} onOpen={(step) => dispatch({ type: "openHint", step: step as 1 | 2 | 3 | 4 })} />
       </div>
     </section>
   );
