@@ -2,6 +2,7 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { CheckView } from "./features/check/CheckView.tsx";
 import { ConvertView } from "./features/convert/ConvertView.tsx";
+import { PumpingView } from "./features/pumping/PumpingView.tsx";
 import { HomeView } from "./features/home/HomeView.tsx";
 import { Icon } from "./ui/Icon.tsx";
 
@@ -10,6 +11,7 @@ const VIEWS: { id: string; nav: string; title: string; Component: ComponentType;
   { id: "", nav: "About", title: "A workbench for the theory of computation", Component: HomeView, ownHeading: true },
   { id: "regular", nav: "Regular Languages", title: "Regular Languages: check an answer", Component: CheckView, aliases: ["check"] },
   { id: "convert", nav: "Regex ⇄ Automata", title: "Regex ⇄ Automata: convert between regular expressions and automata", Component: ConvertView },
+  { id: "pumping", nav: "Pumping Lemma", title: "Pumping Lemma: show a regular language is pumpable", Component: PumpingView },
 ];
 
 const hrefOf = (id: string) => (id ? `#/${id}` : "#/");

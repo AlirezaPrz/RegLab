@@ -1,0 +1,108 @@
+/* The Pumping Lemma tool, on top of app.css. */
+
+/* the notes' statement, one quantifier per move; the move being played is lit */
+.statement { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-6); font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
+.statement-part { display: inline-grid; gap: 2px; padding: 6px 10px; border-radius: var(--radius); transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out); }
+.statement-part.is-done { color: var(--ink-2); }
+.statement-part.is-current { background: var(--accent-soft); color: var(--ink); }
+.statement-who { font: var(--step--1)/1.2 var(--font-ui); color: var(--ink-2); }
+.statement-part.is-current .statement-who { color: var(--accent); font-weight: 600; }
+.statement sup { font-size: 0.62em; vertical-align: 0.55em; line-height: 0; }
+
+/* the moves, in order: a title beside its content */
+.moves { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); }
+.move { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.move-title { margin: 0; padding-top: 6px; font: 600 var(--step-1)/1.3 var(--font-math); color: var(--ink); }
+.move.is-later .move-title { color: var(--muted); }
+.move-body { min-width: 0; }
+/* the instructions for each move are read, not skimmed: a step up from the usual help text */
+.move .help { font-size: var(--step-sm); color: var(--ink-2); max-width: 62ch; }
+.move-body > .help:first-child { margin-top: 0; margin-bottom: var(--space-3); }
+.move-line { margin: 0 0 var(--space-2); font-size: var(--step-1); }
+.own-w { max-width: 26rem; margin-top: 0; }
+.field-hint { margin: var(--space-2) 0 0; font-size: var(--step-sm); }
+.field-hint.is-bad { color: var(--bad); }
+
+/* number steppers for p, |x| and |y| */
+.stepper { display: inline-flex; align-items: center; gap: var(--space-2); }
+.stepper-label { font-size: var(--step-1); margin-right: var(--space-1); white-space: nowrap; }
+.stepper-btn { width: 40px; height: 40px; padding: 0; font-size: var(--step-1); line-height: 1; }
+.stepper-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* the numbers are set as math, like the label beside them */
+.stepper .stepper-input, .stepper-value { font: var(--step-1)/1.2 var(--font-math); font-variant-numeric: tabular-nums; text-align: center; }
+.stepper .stepper-input { width: 3.5rem; height: 40px; padding: 0 4px; }
+.stepper-value { min-width: 2ch; }
+.lengths { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-top: var(--space-3); }
+
+/* w as letter cells with underbraces; the first p cells sit on a tinted field */
+.strip { --cell: 2.75rem; --gap: 0.875rem; margin-top: var(--space-2); }
+.strip-scroll { overflow-x: auto; padding: 8px 2px 4px; }
+.strip-row { position: relative; display: flex; width: max-content; }
+.strip-reach {
+  position: absolute; z-index: 0; top: -8px; bottom: -8px; left: calc(var(--gap) - 8px);
+  width: calc(var(--reach) * (var(--cell) + var(--gap)) - var(--gap) + 16px);
+  border-radius: var(--radius); background: var(--band);
+}
+.strip-unit { display: flex; }
+.strip-cell {
+  position: relative; z-index: 1; display: grid; place-items: center; width: var(--cell); height: 3rem;
+  font: var(--step-2) var(--font-math); color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--rule-strong); border-radius: var(--radius-sm);
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.strip-cell.is-y { background: var(--accent-soft); border-color: var(--accent); }
+.strip-gap { position: relative; z-index: 1; width: var(--gap); height: 3rem; padding: 0; border: 0; background: none; }
+button.strip-gap { cursor: pointer; }
+.strip-gap::after { content: ""; position: absolute; left: 50%; top: 18%; bottom: 18%; width: 3px; margin-left: -1.5px; border-radius: 2px; background: transparent; transition: background-color 120ms, top 160ms var(--ease-out), bottom 160ms var(--ease-out); }
+button.strip-gap:hover::after { background: var(--rule-strong); }
+.strip-gap.is-cut::after { top: -6px; bottom: -6px; background: var(--accent); }
+.strip-gap:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-radius: var(--radius-sm); }
+.strip-braces { position: relative; height: 2.25rem; width: max-content; min-width: 100%; margin-top: 4px; }
+.strip-brace {
+  position: absolute; top: 2px; height: 10px;
+  left: calc(var(--gap) + var(--from) * (var(--cell) + var(--gap)));
+  width: calc(var(--n) * var(--cell) + (var(--n) - 1) * var(--gap));
+  border: 2px solid var(--ink-2); border-top: 0; border-radius: 0 0 8px 8px;
+}
+.strip-brace i { position: absolute; left: 0; right: 0; top: 10px; text-align: center; font-size: var(--step-1); color: var(--ink); }
+.strip-brace.is-y { border-color: var(--accent); }
+.strip-brace.is-y i { color: var(--accent); }
+
+.checks { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: 6px; font-size: var(--step-sm); }
+.checks li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.checks .math { font-size: var(--step-1); }
+.checks .is-ok { color: var(--good); }
+.checks .is-ok .math { color: var(--ink); }
+.checks .is-bad { color: var(--bad); }
+
+/* xyᵏz for a few k, each copy of y tinted */
+.pump-rows { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
+.pump-rows li { display: grid; grid-template-columns: 4.5rem auto auto; justify-content: start; align-items: center; gap: var(--space-3); }
+.pump-k { font-size: var(--step-1); color: var(--ink-2); }
+.pump-in { font-size: var(--step-1); }
+.pump-rows .is-out .pump-in { color: var(--bad); font-weight: 600; }
+.pumped-y { background: var(--accent-soft); color: var(--ink); border-radius: 2px; text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
+.pumped-y + .pumped-y { margin-left: 2px; }
+
+.game > .verdict { margin-top: var(--space-6); max-width: 60rem; }
+.game .verdict-title { margin: 0; }
+.every-split { margin-top: var(--space-3); }
+.every-split summary { cursor: pointer; color: var(--accent); font-weight: 600; width: max-content; }
+.fails { margin: var(--space-3) 0 0; max-width: 46rem; }
+
+/* the hints' trace through the DFA, and the written proof */
+.trace { margin: var(--space-3) 0 var(--space-4); }
+.path-state.is-loop { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
+.path-sym.is-y { color: var(--accent); font-weight: 650; }
+.proof { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-3); max-width: 62ch; color: var(--ink); line-height: 1.7; }
+.proof sub { font-size: 0.7em; line-height: 0; }
+.proof sup { font-size: 0.62em; vertical-align: 0.55em; line-height: 0; }
+
+@media (max-width: 920px) {
+  .move { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+}
+@media (max-width: 640px) {
+  .strip { --cell: 2.25rem; --gap: 0.75rem; }
+  .statement { font-size: var(--step-0); }
+  .pump-rows li { grid-template-columns: 3.75rem auto auto; gap: var(--space-2); }
+}

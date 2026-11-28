@@ -371,11 +371,12 @@ a.btn-quiet { text-decoration: none; display: inline-block; }
   .figure.has-aside { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-  /* two rows: name and theme on top, pages below (scrolling sideways only on the narrowest phones) */
-  .topbar-inner { flex-wrap: wrap; row-gap: 0; padding: 6px 12px 2px 16px; gap: var(--space-3); }
+  /* name and theme on top, the four pages below in two columns */
+  .topbar-inner { flex-wrap: wrap; row-gap: 0; padding: 6px 12px 4px 16px; gap: var(--space-3); }
   .theme-toggle { order: 2; }
-  .topnav { order: 3; flex: 1 0 100%; margin-left: -6px; overflow-x: auto; scrollbar-width: none; }
-  .topnav a { padding: 0 6px; }
+  .topnav { order: 3; flex: 1 0 100%; margin-left: -6px; display: grid; grid-template-columns: repeat(2, max-content); column-gap: var(--space-4); }
+  .topnav a { min-height: 36px; padding: 0 6px; }
+  .topnav a[aria-current="page"] { text-underline-offset: 6px; }
   .wordmark { font-size: var(--step-1); }
   .row .field, .row .field-narrow { flex: 1 1 100%; }
   .row .field-narrow input { max-width: 160px; }
